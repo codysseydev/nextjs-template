@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # The first matching group wins, so the specific groups come before the catch-all.
+    groups:
+      storybook:
+        patterns:
+          - 'storybook'
+          - '@storybook/*'
+      vite-plus:
+        patterns:
+          - 'vite-plus'
+          - '@voidzero-dev/*'
+          - 'vitest'
+          - '@vitest/*'
+      all-others:
+        patterns:
+          - '*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

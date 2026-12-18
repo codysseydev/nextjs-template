@@ -1,0 +1,108 @@
+{
+  "source": {
+    "repository": "codysseydev/codyssey-skills",
+    "commit": "ece11451e0398f73dcefecde17f08a4e3a46ecbc"
+  },
+  "files": [
+    {
+      "path": "access-and-security.md",
+      "source": "kanon/nextjs-kanon/references/access-and-security.md",
+      "sha256": "f76e9759616391b6175834f5f1f4427655ca55bcf254e6cc0ba5ba4dbc285624"
+    },
+    {
+      "path": "add-ons/axios.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/axios.md",
+      "sha256": "6044f219b6f6e7123367d90c28904952ef8fbfbe493b46d5af45e3b6a4a21a6e"
+    },
+    {
+      "path": "add-ons/cmdk.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/cmdk.md",
+      "sha256": "966e76037de683db516318f3ccaf33b3c9e76323b8c3a04756cc2ea2b7f1eedb"
+    },
+    {
+      "path": "add-ons/heroicons.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/heroicons.md",
+      "sha256": "34f5e82a4239cfdc062323a1815ccac8a4efc6360fbf99505291bf3cd83349a9"
+    },
+    {
+      "path": "add-ons/mutation-testing.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/mutation-testing.md",
+      "sha256": "84dd2af7474b30cf8d003a19f3dd74ecb769ff38168c20cf3f4a6a526d106082"
+    },
+    {
+      "path": "add-ons/plausible.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/plausible.md",
+      "sha256": "ee28a068bb2f34fbf0ab58d458cb4cb224004255b20e530699437cb14c769bf4"
+    },
+    {
+      "path": "add-ons/radix.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/radix.md",
+      "sha256": "cfd752abf959571e0d6947e6e1bb4d28e1b3fdae221e0a8675d4e6df087c75ea"
+    },
+    {
+      "path": "add-ons/sentry.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/sentry.md",
+      "sha256": "7017287be223424de1e2478b6d25085747195c251fdb03299c20790b228e0b59"
+    },
+    {
+      "path": "add-ons/syntax-highlighting.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/syntax-highlighting.md",
+      "sha256": "f987a502a303646e0c9995aae9e249b4c6f19e91e3ce8581a3678e2f73df1f3d"
+    },
+    {
+      "path": "add-ons/turnstile.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/turnstile.md",
+      "sha256": "5369b5fe9c9d781159ad830fcc70c3a2dfe3388378c86a8ea92c26da344bee7e"
+    },
+    {
+      "path": "add-ons/untrusted-content.md",
+      "source": "kanon/nextjs-kanon/references/add-ons/untrusted-content.md",
+      "sha256": "820dbcec53f95ab3510413038f2e62553b8cdb7cb5fc156597d70171b39d87ca"
+    },
+    {
+      "path": "core.md",
+      "source": "kanon/core-kanon/references/core.md",
+      "sha256": "06bd95a1c3b0455242564d29594587f1581a9e852a9d88c26ef8d12ee99910c8"
+    },
+    {
+      "path": "data-and-rendering.md",
+      "source": "kanon/nextjs-kanon/references/data-and-rendering.md",
+      "sha256": "c26ad30d4776d9b5d2d2114c23418f37f4872797d88b81ee092f25da026b4449"
+    },
+    {
+      "path": "design-principles.md",
+      "source": "kanon/nextjs-kanon/references/design-principles.md",
+      "sha256": "55bc49b4f14d69b17a0ea55876a30d7c31672e5f308d11876f3e520d7152c7c0"
+    },
+    {
+      "path": "index.md",
+      "source": "kanon/nextjs-kanon/references/index.md",
+      "sha256": "bd7c86031c48f9031759bced0ee0ec27ba08e05712a4bf12b2ad3138dda28935"
+    },
+    {
+      "path": "overlays/cloudflare.md",
+      "source": "kanon/nextjs-kanon/references/overlays/cloudflare.md",
+      "sha256": "05d4d0cbfb8ad44d34a307e8ff51ea3c9dc8abe9394f3d24f08a09ce94f7452b"
+    },
+    {
+      "path": "structure.md",
+      "source": "kanon/nextjs-kanon/references/structure.md",
+      "sha256": "9c8a87b804fc66b2040484efef193a074f5ea27ec516c234588ddda41e4d2b15"
+    },
+    {
+      "path": "tooling.md",
+      "source": "kanon/nextjs-kanon/references/tooling.md",
+      "sha256": "9aa158236fe6c9ac13c21e5da25a62c4be07658b906144a56fe8290447244d85"
+    },
+    {
+      "path": "types-and-tests.md",
+      "source": "kanon/nextjs-kanon/references/types-and-tests.md",
+      "sha256": "5ecb651ba2fbb7940c33f841df44f37ae90741608f3e15156d9eff1245821b3c"
+    },
+    {
+      "path": "ui-a11y-seo.md",
+      "source": "kanon/nextjs-kanon/references/ui-a11y-seo.md",
+      "sha256": "705750bf9af34d658be16df423f594e2582e360098ee6571ac5fad253f4c51e2"
+    }
+  ]
+}

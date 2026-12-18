@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "{{PRODUCT_SLUG}}-frontend",
+  "main": ".open-next/worker.js",
+  // Newest date the pinned wrangler (workerd 1.20261216.1) runtime supports. Move it forward on a wrangler upgrade.
+  "compatibility_date": "2026-12-16",
+  // CF-004: global_fetch_strictly_public lets skew protection fetch an older version's preview URL.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // CF-015: the Workers edge cache is on. It is safe only because no route renders member-specific HTML (DATA-064).
+  // Workers Cache bills every request, static asset requests included.
+  "cache": { "enabled": true },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  // CF-001: no durable_objects block and no migrations. A Durable Object blocks version URLs, and skew protection needs them.
+  "services": [
+    {
+      // CF-005: the Worker points at itself, names no entrypoint and carries a props value.
+      // The props value gives a revalidation request its own cache key. The service name must match "name".
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "{{PRODUCT_SLUG}}-frontend",
+      "props": { "purpose": "revalidation" },
+    },
+  ],
+  // The OpenNext incremental cache (open-next.config.ts). The binding name is fixed by OpenNext and the bucket is created
+  // before the first deploy (README). No KV namespace or other billed binding beyond this one.
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "{{PRODUCT_SLUG}}-frontend-cache",
+    },
+  ],
+  // No routes, custom domains, account id or secrets: set those in the Cloudflare dashboard or in the product's CI.
+}

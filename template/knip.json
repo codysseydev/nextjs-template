@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "app/**/*.{ts,tsx}",
+    "src/features/*/*.tsx",
+    "src/**/*.stories.{ts,tsx}",
+    "src/**/tests/**/*.{ts,tsx}",
+    "tests/**/*.{ts,tsx}",
+    "scripts/*.ts",
+    "scripts/**/tests/**/*.ts",
+    "open-next.config.ts",
+    "e2e/**/*.ts",
+    ".storybook/**/*.ts"
+  ],
+  "project": ["**/*.{ts,tsx,css}"],
+  "ignoreDependencies": ["react-hook-form", "@hookform/resolvers", "server-only"]
+}

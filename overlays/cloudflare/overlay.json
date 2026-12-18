@@ -1,0 +1,20 @@
+{
+  "name": "cloudflare",
+  "host": "Cloudflare Workers through OpenNext",
+  "rules": ".ai/rules/overlays/cloudflare.md",
+  "files": [
+    "wrangler.jsonc",
+    "open-next.config.ts",
+    "public/_headers",
+    "scripts/size-budget.ts",
+    "scripts/deploy-cloudflare.ts",
+    "scripts/lib/sizeBudget.ts",
+    "scripts/lib/tests/sizeBudget.test.ts",
+    "scripts/size-budget.baseline.json"
+  ],
+  "packageJson": {
+    "scripts": ["preview", "deploy", "cf-typegen", "size-budget"],
+    "dependencies": ["@opennextjs/cloudflare"],
+    "devDependencies": ["wrangler"]
+  }
+}

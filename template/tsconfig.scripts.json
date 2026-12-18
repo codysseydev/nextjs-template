@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "types": ["node"],
+    "lib": ["esnext"],
+    "jsx": "preserve",
+    "incremental": false
+  },
+  "include": ["scripts/**/*.ts", "e2e/stub-api.ts"],
+  "exclude": ["node_modules"]
+}

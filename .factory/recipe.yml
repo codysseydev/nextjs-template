@@ -1,0 +1,10 @@
+version: 1
+setup: []
+checks:
+  - name: unit
+    run: python3 -m unittest discover -s tests
+  - name: drift
+    run: python3 scripts/sync-rules.py --check
+  - name: gates
+    run: NEXTJS_TEMPLATE_GATES=1 python3 -m unittest tests.test_gates -v
+teardown: []
