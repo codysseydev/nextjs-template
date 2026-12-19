@@ -26,8 +26,8 @@ REQUIRED = UNSCOPED | {
     "structure.md", "data-and-rendering.md", "types-and-tests.md", "ui-a11y-seo.md",
     "design-principles.md", "access-and-security.md", "tooling.md", "overlays/cloudflare.md",
 }
-# The Kanon source project is private. index.md names it once, as the source of the rules.
-PRIVATE_NAMES = {"codyssey-frontend": {"index.md"}}
+# The Kanon source project is private. No shipped rule file may name it.
+PRIVATE_NAMES = {"codyssey-frontend": set()}
 EM_DASH = chr(0x2014)
 # An id that index.md reserves and never defines carries this word in its note.
 RESERVED = re.compile(r"reserved", re.I)
