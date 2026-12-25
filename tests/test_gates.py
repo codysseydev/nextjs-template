@@ -70,11 +70,13 @@ class ParseRecipeTest(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("NEXTJS_TEMPLATE_GATES") == "1", "set NEXTJS_TEMPLATE_GATES=1 to run the gate run")
 class GateRunTest(unittest.TestCase):
     NAME, SLUG, MODULES = "Sample Product", "sample-product", "Orders,SessionPacks"
+    # Over 82 characters and with an apostrophe: either one breaks a pitch written straight into a TypeScript string.
+    PITCH = "The gate run's sample pitch, long enough to pass one hundred columns if it ever lands in a TypeScript string."
 
     def test_every_recipe_step_of_a_generated_product_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = os.path.join(tmp, self.SLUG)
-            made = subprocess.run([sys.executable, SCRIPT, "--name", self.NAME, "--slug", self.SLUG, "--pitch", "Template self-test.",
+            made = subprocess.run([sys.executable, SCRIPT, "--name", self.NAME, "--slug", self.SLUG, "--pitch", self.PITCH,
                                    "--target", repo, "--no-git", "--modules", self.MODULES], capture_output=True, text=True)
             self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
             # The product needs its own git repository: `pnpm install` runs `vp config`, which writes hook settings into the nearest one.
