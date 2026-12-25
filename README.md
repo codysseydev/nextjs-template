@@ -49,7 +49,7 @@ The target has to be missing or empty. The script copies `template/`, then the C
 
 `--modules` refuses `health` (already in the template) and the names reserved for shared code: `global-ui`, `lib`, `constants`, `providers`, `types`, `app`, `api`, `cached`, `tests`.
 
-Tokens: `{{PRODUCT_NAME}}`, `{{PRODUCT_SLUG}}`, `{{PRODUCT_PITCH}}` and `{{DATE}}` in `template/`; `module-template/` also uses `{{MODULE}}` and `{{MODULE_PASCAL}}`. File and folder names may carry tokens. JSON files get JSON-escaped values.
+Tokens: `{{PRODUCT_NAME}}`, `{{PRODUCT_SLUG}}`, `{{PRODUCT_PITCH}}` and `{{DATE}}` in `template/`; `module-template/` also uses `{{MODULE}}` and `{{MODULE_PASCAL}}`. File and folder names may carry tokens. JSON files get JSON-escaped values. A product name or pitch reaches TypeScript only through `template/src/constants/product.json`, never as a token in a `.ts` or `.tsx` file.
 
 ## Cloudflare overlay
 
