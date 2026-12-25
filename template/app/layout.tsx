@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 import { PAGE_CONTAINER } from '@/constants/layout';
+import product from '@/constants/product.json';
 import { IS_PRODUCTION_SITE, SITE_URL } from '@/lib/env';
 import { generateRobotsMetadata } from '@/lib/metadata';
 import { QueryProvider } from '@/providers/QueryProvider';
@@ -10,8 +11,8 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: '{{PRODUCT_NAME}}', template: '%s | {{PRODUCT_NAME}}' },
-  description: '{{PRODUCT_PITCH}}',
+  title: { default: product.name, template: `%s | ${product.name}` },
+  description: product.pitch,
   robots: generateRobotsMetadata(IS_PRODUCTION_SITE),
 };
 

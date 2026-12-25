@@ -519,6 +519,17 @@ def shutil_rmtree(path):
 @unittest.skipUnless(os.path.isfile(os.path.join(REAL_TEMPLATE, "package.json")),
                      "template/package.json is absent: the real template is not built yet, so the integration test is skipped")
 class RealTemplateTest(unittest.TestCase):
+    LONG_PITCH = "A sample pitch that is long enough to push a line of TypeScript past the one hundred columns Oxfmt allows."
+    # (label, name, pitch). `--name` refuses quotes, apostrophes and backslashes, so its one case is a long name.
+    HOSTILE_VALUES = (
+        ("long pitch", "Sample Product", LONG_PITCH),
+        ("apostrophe in the pitch", "Sample Product", "The team's sample pitch."),
+        ("backslash in the pitch", "Sample Product", "A sample \\ pitch."),
+        ("double quote in the pitch", "Sample Product", 'A "sample" pitch.'),
+        ("all of them in a long pitch", "Sample Product", f"The team's \"sample\" \\ pitch. {LONG_PITCH}"),
+        ("long name", "Sample Product for Several Small Teams", "One line."),
+    )
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -542,6 +553,37 @@ class RealTemplateTest(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(self.repo, "src", "features", kebab, "tests", f"{pascal}.test.tsx")))
         self.assertTrue(os.path.isdir(os.path.join(self.repo, "src", "features", "health")))
         self.assertEqual(json.loads(read(os.path.join(self.repo, "package.json")))["name"], "sample-product-frontend")
+
+    def generate(self, folder, name, pitch):
+        repo = os.path.join(self.tmp.name, folder)
+        r = self.run_script("--name", name, "--pitch", pitch, "--target", repo, "--modules", "Orders,session-packs", "--no-git")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return repo
+
+    def typescript_files(self, repo):
+        files = {}
+        for path in all_paths(repo):
+            if path.endswith((".ts", ".tsx")):
+                with open(path, "rb") as f:
+                    files[os.path.relpath(path, repo)] = f.read()
+        return files
+
+    def test_real_template_typescript_does_not_depend_on_the_name_or_the_pitch(self):
+        plain = self.typescript_files(self.generate("plain", "Sample Product", "One line."))
+        for path in ("app/layout.tsx", "open-next.config.ts", "src/features/orders/Orders.tsx"):
+            self.assertIn(path, plain)
+        for number, (label, name, pitch) in enumerate(self.HOSTILE_VALUES):
+            with self.subTest(label):
+                files = self.typescript_files(self.generate(f"hostile-{number}", name, pitch))
+                self.assertEqual(sorted(files), sorted(plain))
+                self.assertEqual([path for path in plain if files[path] != plain[path]], [])
+
+    def test_real_template_product_json_holds_the_exact_name_and_pitch(self):
+        for number, (label, name, pitch) in enumerate(self.HOSTILE_VALUES):
+            with self.subTest(label):
+                repo = self.generate(f"product-{number}", name, pitch)
+                product = json.loads(read(os.path.join(repo, "src", "constants", "product.json")))
+                self.assertEqual(product, {"name": name, "pitch": pitch})
 
     def test_real_template_claude_rules_is_a_symlink_to_ai_rules(self):
         r = self.run_script("--no-git")
