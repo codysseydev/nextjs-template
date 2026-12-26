@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { apiClient, ApiClientError } from '@/lib/apiClient';
+import { apiClient } from '@/lib/apiClient';
+import { ApiClientError } from '@/lib/apiClientError';
 import { at } from '@/lib/testing/at';
 
 const fetchMock = vi.hoisted(() => vi.fn<typeof fetch>());
@@ -92,6 +93,17 @@ describe('apiClient', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it('keeps the body of the second CSRF failure', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ code: 'first_failure' }, 419))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(jsonResponse({ code: 'second_failure' }, 419));
+
+    const failure = await apiClient.post('/api/things', {}).catch((error: unknown) => error);
+
+    expect(failure).toMatchObject({ status: 419, body: { code: 'second_failure' } });
+  });
+
   it('throws an ApiClientError with the status of a failed response', async () => {
     fetchMock.mockResolvedValue(jsonResponse({}, 404));
 
@@ -108,6 +120,69 @@ describe('apiClient', () => {
     const failure = await apiClient.get('/api/things').catch((error: unknown) => error);
 
     expect(failure).toMatchObject({ status: 0, cause: networkFailure });
+    expect(failure).toHaveProperty('body', {});
+  });
+
+  it.each([401, 409, 422, 429])('keeps the status and body of a %i', async (status) => {
+    const sent = {
+      message: 'The order is locked.',
+      code: 'order_locked',
+      errors: { starts_at: ['The start is in the past.'] },
+    };
+    fetchMock.mockResolvedValue(jsonResponse(sent, status));
+
+    const failure = await apiClient.get('/api/things').catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(ApiClientError);
+    expect(failure).toMatchObject({ status, message: `The API answered ${status}.` });
+    expect(failure).toHaveProperty('body', sent);
+  });
+
+  it.each([
+    ['an HTML page', '<html><body>Bad gateway</body></html>'],
+    ['empty', ''],
+    ['null', 'null'],
+    ['a list', '["order_locked"]'],
+    ['a string', '"order_locked"'],
+  ])('reads no details from a failed response whose body is %s', async (_name, text) => {
+    fetchMock.mockResolvedValue(new Response(text, { status: 502 }));
+
+    const failure = await apiClient.get('/api/things').catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(ApiClientError);
+    expect(failure).toMatchObject({ status: 502 });
+    expect(failure).toHaveProperty('body', {});
+  });
+
+  it.each([
+    [{ code: 'order_locked', errors: [] }, { code: 'order_locked' }],
+    [{ code: 7, message: 'Locked.' }, { message: 'Locked.' }],
+    [
+      { message: null, errors: { starts_at: ['Required.'] } },
+      { errors: { starts_at: ['Required.'] } },
+    ],
+    [{ code: 'order_locked', errors: { starts_at: 'Required.' } }, { code: 'order_locked' }],
+  ])('keeps the well-formed parts of the body %j', async (sent, kept) => {
+    fetchMock.mockResolvedValue(jsonResponse(sent, 422));
+
+    const failure = await apiClient.get('/api/things').catch((error: unknown) => error);
+
+    expect(failure).toHaveProperty('body', kept);
+  });
+
+  it('keeps the status when the connection drops while the failed body is read', async () => {
+    const brokenStream = new ReadableStream({
+      start(controller) {
+        controller.error(new TypeError('terminated'));
+      },
+    });
+    fetchMock.mockResolvedValue(new Response(brokenStream, { status: 503 }));
+
+    const failure = await apiClient.get('/api/things').catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(ApiClientError);
+    expect(failure).toMatchObject({ status: 503 });
+    expect(failure).toHaveProperty('body', {});
   });
 
   it('reads an empty body as null', async () => {

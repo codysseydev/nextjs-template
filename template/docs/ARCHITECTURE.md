@@ -60,6 +60,57 @@ app/<route>/page.tsx
 
 A page stays thin and renders the feature entry. A service owns one API call and its error mapping. Only a service imports `apiClient` (DATA-039). Only `apiRoutes.ts` spells out an `/api/` path (DATA-044).
 
+## When a call fails
+
+The API answers a failure with JSON:
+
+```json
+{ "message": "...", "code": "order_locked", "errors": { "starts_at": ["..."] } }
+```
+
+`message` is always there, `code` is optional snake_case, and `errors` is Laravel's map of field to messages on a 422.
+
+- `apiClient` throws an `ApiClientError` that keeps the status and these details (`src/lib/apiClientError.ts`).
+- A service turns it into a `ServiceError` with `toServiceError`, passing a message for each code it knows. Any other code gets the message for the status, and a 429 always gets the wait message.
+- A form calls `parseApiFormError` with a map from API field name to form field name.
+
+```ts
+// src/features/orders/constants/orderErrors.ts
+export const ORDER_ERROR_MESSAGES = { order_locked: 'This order can no longer be changed.' };
+```
+
+```ts
+// src/features/orders/services/order.service.ts
+import { ORDER_ERROR_MESSAGES } from '../constants/orderErrors';
+
+async function updateOrder(id: string, input: OrderInput): Promise<void> {
+  try {
+    await apiClient.put(API_ROUTES.orders.detail(id), { starts_at: input.startsAt });
+  } catch (error) {
+    throw toServiceError(error, ORDER_ERROR_MESSAGES);
+  }
+}
+
+export const orderService = { updateOrder };
+```
+
+```ts
+// in the form component
+const onSubmit = async (values: OrderInput) => {
+  try {
+    await orderService.updateOrder(orderId, values);
+  } catch (error) {
+    const { message, fieldErrors } = parseApiFormError(error, { starts_at: 'startsAt' });
+    setError('root', { type: 'server', message });
+    for (const fieldError of fieldErrors) {
+      setError(fieldError.field, { type: 'server', message: fieldError.message });
+    }
+  }
+};
+```
+
+The API's `message` is never shown. Its field messages from a 422 or a 409 are. List every field the form sends. An API field that is not in the map, a nested name such as `items.0.name` included, gets no field error, and the user sees only the form message. Where the app has a toast, it shows `message` there too (DATA-037). `getServiceErrorCode(error, ORDER_ERROR_MESSAGES)` returns the code of a caught error when a screen has to act on it.
+
 ## The sample route
 
 `/health` is the template's one sample route. It renders `src/features/health/Health.tsx` with the report read from the API. `app/page.tsx` redirects `/` to it. A product replaces the redirect with its home page and keeps or removes the sample feature.

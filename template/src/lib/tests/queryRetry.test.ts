@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test';
 
-import { ApiClientError } from '@/lib/apiClient';
+import { ApiClientError } from '@/lib/apiClientError';
 import { shouldRetryQuery } from '@/lib/queryRetry';
 import { toServiceError } from '@/lib/serviceError';
 import { UpstreamApiError } from '@/lib/upstreamApiError';

@@ -5,21 +5,13 @@ import { getCookie } from '@/lib/getCookie';
 import { withQuery } from '@/lib/withQuery';
 import type { QueryParams } from '@/lib/withQuery';
 
+import { ApiClientError, parseApiErrorBody } from './apiClientError';
+import type { ApiErrorBody } from './apiClientError';
+
 type RequestOptions = {
   params?: QueryParams;
   signal?: AbortSignal;
 };
-
-// The error a failed API call throws. `status` is the HTTP status, or 0 when no response arrived.
-export class ApiClientError extends Error {
-  readonly status: number;
-
-  constructor(message: string, options: { status: number; cause?: unknown }) {
-    super(message, { cause: options.cause });
-    this.name = 'ApiClientError';
-    this.status = options.status;
-  }
-}
 
 // An empty body (a 204) reads as `null`, so a call that ignores the body gets a value and not a parse error.
 async function readBody<T>(response: Response): Promise<T> {
@@ -31,6 +23,15 @@ async function readBody<T>(response: Response): Promise<T> {
       status: response.status,
       cause: error,
     });
+  }
+}
+
+async function readErrorBody(response: Response): Promise<ApiErrorBody> {
+  try {
+    return parseApiErrorBody(await response.json());
+  } catch {
+    // Safe to ignore: an empty body, an HTML page or a dropped connection. The status still reaches the caller.
+    return {};
   }
 }
 
@@ -74,7 +75,10 @@ async function send<T>(
     return send<T>(method, path, body, options, true);
   }
   if (!response.ok) {
-    throw new ApiClientError(`The API answered ${response.status}.`, { status: response.status });
+    throw new ApiClientError(`The API answered ${response.status}.`, {
+      status: response.status,
+      body: await readErrorBody(response),
+    });
   }
   return readBody<T>(response);
 }
