@@ -1,7 +1,7 @@
 {
   "source": {
     "repository": "codysseydev/codyssey-skills",
-    "commit": "10922304affab1d9ffb05c6768f64eae34c54931"
+    "commit": "cd88d8ad65c2b3dfa943ab6ff68c9dbb58bb5fc0"
   },
   "files": [
     {
@@ -67,17 +67,17 @@
     {
       "path": "data-and-rendering.md",
       "source": "kanon/nextjs-kanon/references/data-and-rendering.md",
-      "sha256": "c3d51c140bc213be6b7ecb37dc59e731e9a8448705c0f711b7257877e5015783"
+      "sha256": "6e70cac307ddb2c9385b6e61a96c3d2fa70db8a498ba09c751ac378d65776c95"
     },
     {
       "path": "design-principles.md",
       "source": "kanon/nextjs-kanon/references/design-principles.md",
-      "sha256": "170a13319c1aefa15bee546bf1f3d46bb73584252a00c913f31f9ccae64b1694"
+      "sha256": "d2243043698c2195eeb26e687e4d861c9b3ac2e56301b105a73d116696a445ee"
     },
     {
       "path": "index.md",
       "source": "kanon/nextjs-kanon/references/index.md",
-      "sha256": "bc39b4308759a1e648e90fab37284b857dfc2a7dca6df281e27497d47563193f"
+      "sha256": "736ef2d394b5fbc08ffc15cd4dcfc73899bba512e1b9c935d1b645ffaea8148a"
     },
     {
       "path": "overlays/cloudflare.md",
@@ -87,12 +87,12 @@
     {
       "path": "structure.md",
       "source": "kanon/nextjs-kanon/references/structure.md",
-      "sha256": "36d67397eea9f7429295e5b384ac2c9b68f5e541bdb994163bdc328a93b46d79"
+      "sha256": "83bd8e4202d37db7338e3925a03bc82c6439f4cdc3971b6bd0bc5a2b3c042b7d"
     },
     {
       "path": "tooling.md",
       "source": "kanon/nextjs-kanon/references/tooling.md",
-      "sha256": "3e5734276fe13910aa2c0ebd5abfb367aee5d58200d826dfb20fad375eade32c"
+      "sha256": "1b28ab882ce8915efe45aeb7f0b197de1a33201c99a6768ce0d098919268f447"
     },
     {
       "path": "types-and-tests.md",
