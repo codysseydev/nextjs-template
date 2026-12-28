@@ -68,7 +68,7 @@ python3 scripts/sync-rules.py --update           # move the pin to the newest ma
 python3 scripts/sync-rules.py --update --ref REV # move the pin to REV
 ```
 
-The source is `--skills <dir>`, then the `KANON_SKILLS_DIR` environment variable (a git checkout of the source repository), then a shallow fetch into `.cache/`. Never edit a copy by hand: change the source and run `--update`. The script lives at this repository's root and not in `template/scripts/`, because the `scripts/` folder of a product holds TypeScript only.
+The source is `--skills <dir>`, then the `KANON_SKILLS_DIR` environment variable (a git checkout of the source repository), then a shallow fetch into `.cache/`. Never edit a copy by hand: change the source and run `--update`. The script lives at this repository's root and not in `template/scripts/`, because the `scripts/` folder of a product holds TypeScript and its JSON data files only.
 
 ## The guard test
 
