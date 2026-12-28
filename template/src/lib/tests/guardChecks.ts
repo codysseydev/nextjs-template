@@ -440,72 +440,79 @@ export const findHstsHeader: Find = (files) =>
 const importsFormLibrary = (file: SourceFile): boolean =>
   extractImports(file).some((ref) => ref.specifier === 'react-hook-form');
 
-// True when the call argument that starts at `start` is a function: `(...) =>`, `async (...) =>`, `x =>` or `function`.
-function startsWithFunction(text: string, start: number): boolean {
-  const rest = text.slice(start);
-  if (/^(?:async\s+)?function\b/.test(rest)) return true;
-  if (/^(?:async\s+)?[A-Za-z_$][\w$]*\s*=>/.test(rest)) return true;
-  const open = rest.search(/\(/);
-  const prefix = /^(?:async\s+)?\(/.exec(rest);
-  if (prefix === null || open < 0) return false;
-  const close = matchClose(text, start + prefix[0].length - 1);
-  return close >= 0 && /^\s*(?::[^=]*)?=>/.test(text.slice(close + 1));
-}
-
-// DATA-072: `watch(...)` whose first argument is not a function (the subscription form is allowed).
+// DATA-072: `watch()` or `watch` with a literal name or list of names. A callback (inline or by name) is the allowed subscription.
 export const findWatchInRender: Find = (files) =>
-  files.filter(importsFormLibrary).flatMap((file) => {
-    const found: Violation[] = [];
-    for (const match of file.blank.matchAll(/(?<![\w$])(?:[\w$]+\s*\.\s*)?watch\s*\(/g)) {
-      let at = match.index + match[0].length;
-      while (/\s/.test(file.blank.charAt(at))) at += 1;
-      if (!startsWithFunction(file.blank, at)) {
-        found.push(violationAt(file, match.index, 'reads a form field with watch()'));
-      }
-    }
-    return found;
-  });
+  files
+    .filter(importsFormLibrary)
+    .flatMap((file) =>
+      [
+        ...file.blank.matchAll(
+          /(?<![\w$])(?<!\bfunction\s)watch\((?=\s*(?:\)(?!\s*[:{])|['"`[]))/g,
+        ),
+      ].map((match) => violationAt(file, match.index, 'reads a form field with watch()')),
+    );
 
 const RESET_OPTIONS = /\b(?:keepFieldsRef|keepValues|keepDirtyValues)\s*:\s*true\b/;
+const FORM_HOOK = /^use\w*Form(?!\w*(?:Mutation|Query|Store)$)\w*$/;
+
+// The index of the `{` that the `}` at `close` ends, or -1.
+function matchOpenBrace(text: string, close: number): number {
+  let depth = 0;
+  for (let at = close; at >= 0; at -= 1) {
+    if (text.charAt(at) === '}') depth += 1;
+    if (text.charAt(at) === '{') depth -= 1;
+    if (depth === 0) return at;
+  }
+  return -1;
+}
+
+type Binding = { readonly name: string; readonly index: number; readonly isForm: boolean };
+
+// Every `const name = source` (as `name.reset`) and `{ reset } = source` or `{ reset: name } = source`, in source order.
+function resetBindings(text: string): readonly Binding[] {
+  const bindings: Binding[] = [];
+  for (const match of text.matchAll(/=\s*([A-Za-z_$][\w$]*)/g)) {
+    const source = match[1] ?? '';
+    const isForm =
+      FORM_HOOK.test(source) ||
+      (bindings.findLast((binding) => binding.name === `${source}.reset`)?.isForm ?? false);
+    const left = text.slice(0, match.index).trimEnd();
+    const object = /(?:const|let)\s+([A-Za-z_$][\w$]*)(?:\s*:[^=;]*)?$/.exec(left);
+    if (object !== null) {
+      bindings.push({ name: `${object[1]}.reset`, index: match.index, isForm });
+    } else if (left.endsWith('}')) {
+      // Nested patterns such as `formState: { errors }` go first, so only top-level keys are left.
+      let keys = left.slice(matchOpenBrace(left, left.length - 1) + 1, -1);
+      while (/\{[^{}]*\}/.test(keys)) keys = keys.replace(/\{[^{}]*\}/g, '');
+      const key = /(?:^|,)\s*reset\s*(?::\s*([A-Za-z_$][\w$]*))?\s*(?=,|$)/.exec(keys);
+      if (key !== null) bindings.push({ name: key[1] ?? 'reset', index: match.index, isForm });
+    }
+  }
+  return bindings;
+}
 
 // DATA-073: a `reset` taken from a `use...Form...()` call carries keepFieldsRef, keepValues or keepDirtyValues.
 export const findResetWithoutKeepFieldsRef: Find = (files) =>
   files.filter(importsFormLibrary).flatMap((file) => {
     const text = file.blank;
-    const bare = new Set<string>();
-    const forms = new Set<string>();
-    for (const match of text.matchAll(/\{([^{}]*)\}\s*=\s*use\w*Form\w*\s*(?:<[^()]*>)?\s*\(/g)) {
-      for (const part of (match[1] ?? '').split(',')) {
-        const alias = /^\s*reset\s*(?::\s*([A-Za-z_$][\w$]*))?\s*(?:=.*)?$/.exec(part);
-        if (alias !== null) bare.add(alias[1] ?? 'reset');
-      }
-    }
-    for (const match of text.matchAll(
-      /(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*use\w*Form\w*\s*(?:<[^()]*>)?\s*\(/g,
-    )) {
-      if (match[1] !== undefined) forms.add(match[1]);
-    }
-    for (const name of forms) {
-      for (const match of text.matchAll(new RegExp(`\\{([^{}]*)\\}\\s*=\\s*${name}\\s*;`, 'g'))) {
-        for (const part of (match[1] ?? '').split(',')) {
-          const alias = /^\s*reset\s*(?::\s*([A-Za-z_$][\w$]*))?\s*$/.exec(part);
-          if (alias !== null) bare.add(alias[1] ?? 'reset');
-        }
-      }
-    }
-    const names = [
-      ...[...bare].map((name) => `(?<![\\w$.])${name}`),
-      ...[...forms].map((name) => `(?<![\\w$.])${name}\\s*\\.\\s*reset`),
-    ];
-    if (names.length === 0) return [];
-    const found: Violation[] = [];
-    for (const match of text.matchAll(new RegExp(`(?:${names.join('|')})\\s*\\(`, 'g'))) {
-      const open = match.index + match[0].length - 1;
-      const close = matchClose(text, open);
-      const args = close < 0 ? '' : text.slice(open, close + 1);
-      if (!RESET_OPTIONS.test(args)) {
-        found.push(violationAt(file, match.index, 'calls reset without keepFieldsRef: true'));
-      }
-    }
-    return found;
+    const bindings = resetBindings(text);
+    return [...text.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*(?:\.reset)?)\(/g)]
+      .filter((match) => {
+        // The nearest binding above the call decides, so two components in one file do not mix.
+        const source = bindings.findLast(
+          (binding) => binding.name === match[1] && binding.index < match.index,
+        );
+        if (source === undefined || !source.isForm) return false;
+        const open = match.index + match[0].length - 1;
+        const close = matchClose(text, open);
+        // `reset() {` and `{ reset(): void }` declare a method.
+        const after = text
+          .slice(close + 1)
+          .trimStart()
+          .charAt(0);
+        const before = text.slice(0, match.index).trimEnd().at(-1) ?? '';
+        if (after === '{' || (after === ':' && '{;,'.includes(before))) return false;
+        return !RESET_OPTIONS.test(text.slice(open, close + 1));
+      })
+      .map((match) => violationAt(file, match.index, 'calls reset without keepFieldsRef: true'));
   });

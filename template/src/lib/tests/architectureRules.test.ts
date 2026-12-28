@@ -166,9 +166,11 @@ describe('rule citations', () => {
   const cited = ruleFiles(rulesDir)
     .filter((file) => file.endsWith('.md'))
     .flatMap((file) =>
-      [...readFileSync(file, 'utf8').matchAll(/guard-test rows? ([A-Z]+-\d{3})\b/g)].map(
-        (match) => match[1] ?? '',
-      ),
+      [
+        ...readFileSync(file, 'utf8').matchAll(
+          /(?:guard-test rows? ([A-Z]+-\d{3})\b|([A-Z]+-\d{3}) guard-test rows?\b)/g,
+        ),
+      ].map((match) => match[1] ?? match[2] ?? ''),
     );
 
   it('finds citations to check', () => {
