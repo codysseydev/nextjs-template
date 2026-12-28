@@ -1,13 +1,13 @@
 {
   "source": {
     "repository": "codysseydev/codyssey-skills",
-    "commit": "cb6241a813838ff29eaf08a756303a53724f11ad"
+    "commit": "10922304affab1d9ffb05c6768f64eae34c54931"
   },
   "files": [
     {
       "path": "access-and-security.md",
       "source": "kanon/nextjs-kanon/references/access-and-security.md",
-      "sha256": "30b398a4fda4967c24a319469efeff62a719b6af24e3e18e31c46ee11c53fcc7"
+      "sha256": "dfe0b2f8d88dc035760cb3e6cefa67f6299f5a0fa62930a841a7c9de0366ebdc"
     },
     {
       "path": "add-ons/axios.md",
@@ -42,7 +42,7 @@
     {
       "path": "add-ons/sentry.md",
       "source": "kanon/nextjs-kanon/references/add-ons/sentry.md",
-      "sha256": "393c798dce9b0cb18ecf40a7e726466b5a47e87a675d93f1b4faefb4090895f8"
+      "sha256": "a1114970f0d1282528f47349433dcd27e5968bb7094c5beadfdf95633c67e4c5"
     },
     {
       "path": "add-ons/syntax-highlighting.md",
@@ -62,22 +62,22 @@
     {
       "path": "core.md",
       "source": "kanon/core-kanon/references/core.md",
-      "sha256": "1598eb75add0bec3e423df24b86309147397ac3571ace526dc6c34c7111fc482"
+      "sha256": "cf3fc60e2debe6a2b553d124715e312fe9a19692edea8fa0b3b8d685bd0c028f"
     },
     {
       "path": "data-and-rendering.md",
       "source": "kanon/nextjs-kanon/references/data-and-rendering.md",
-      "sha256": "8bea63e3ac0d441154f0dbd201e857c4f423f7928c6c4939eeb6d4a694ae299d"
+      "sha256": "c3d51c140bc213be6b7ecb37dc59e731e9a8448705c0f711b7257877e5015783"
     },
     {
       "path": "design-principles.md",
       "source": "kanon/nextjs-kanon/references/design-principles.md",
-      "sha256": "d645f06f314c555e6ee650b15c309797876d09b6e7096b81cc6a6057a3e7cb8b"
+      "sha256": "170a13319c1aefa15bee546bf1f3d46bb73584252a00c913f31f9ccae64b1694"
     },
     {
       "path": "index.md",
       "source": "kanon/nextjs-kanon/references/index.md",
-      "sha256": "fd4ad3e26cad71e9b874d361831acca363311c74169b9150542bc20bdd9e3976"
+      "sha256": "bc39b4308759a1e648e90fab37284b857dfc2a7dca6df281e27497d47563193f"
     },
     {
       "path": "overlays/cloudflare.md",
@@ -87,22 +87,22 @@
     {
       "path": "structure.md",
       "source": "kanon/nextjs-kanon/references/structure.md",
-      "sha256": "3988bc569b5601965acab83a7f100c1c1e19a3a45b687ad41082b498b7893ffa"
+      "sha256": "36d67397eea9f7429295e5b384ac2c9b68f5e541bdb994163bdc328a93b46d79"
     },
     {
       "path": "tooling.md",
       "source": "kanon/nextjs-kanon/references/tooling.md",
-      "sha256": "9aa158236fe6c9ac13c21e5da25a62c4be07658b906144a56fe8290447244d85"
+      "sha256": "3e5734276fe13910aa2c0ebd5abfb367aee5d58200d826dfb20fad375eade32c"
     },
     {
       "path": "types-and-tests.md",
       "source": "kanon/nextjs-kanon/references/types-and-tests.md",
-      "sha256": "7664df619bb03987f62268b106b02e5b6ad79f3d2458fa95cfa9ca744e9a86b4"
+      "sha256": "b473f6efa1a5979083171622948566016e2e9c2f2b613c0b49efcec2c8d0bbea"
     },
     {
       "path": "ui-a11y-seo.md",
       "source": "kanon/nextjs-kanon/references/ui-a11y-seo.md",
-      "sha256": "24958c28a702b9cb021459127dfe63f54560ddf42cfa165c759d2b84c73fadfe"
+      "sha256": "1b3d2200d840cbe1fd357c903b3dc177f7f90b58fd47a1f8764b900363066da9"
     }
   ]
 }
