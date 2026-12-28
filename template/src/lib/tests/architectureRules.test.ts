@@ -1,3 +1,5 @@
+// @vitest-environment node
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { BASE_FILES, ROWS } from './guardRows';
@@ -30,6 +32,8 @@ const EXPECTED_ROW_IDS = [
   'ACCESS-011',
   'ACCESS-014',
   'CF-019',
+  'DATA-072',
+  'DATA-073',
 ];
 
 const project = (overlay: FileMap): Map<string, string> => toFileMap({ ...BASE_FILES, ...overlay });
@@ -149,5 +153,32 @@ describe('real project scan', () => {
 
   it.each(ROWS)('$id finds no violation in the project', (row) => {
     expect(report(findings.filter((finding) => finding.ruleId === row.id))).toEqual([]);
+  });
+});
+
+describe('rule citations', () => {
+  // TYPES-033: a `Check: guard-test row <ID>` line in .ai/rules names a row that exists.
+  const rulesDir = resolve(PROJECT_ROOT, '.ai/rules');
+  const ruleFiles = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? ruleFiles(resolve(dir, entry.name)) : [resolve(dir, entry.name)],
+    );
+  const cited = ruleFiles(rulesDir)
+    .filter((file) => file.endsWith('.md'))
+    .flatMap((file) =>
+      [
+        ...readFileSync(file, 'utf8').matchAll(
+          /(?:guard-test rows? ([A-Z]+-\d{3})\b|([A-Z]+-\d{3}) guard-test rows?\b)/g,
+        ),
+      ].map((match) => match[1] ?? match[2] ?? ''),
+    );
+
+  it('finds citations to check', () => {
+    expect(cited.length).toBeGreaterThan(0);
+  });
+
+  it('cites only rows that exist in guardRows.ts', () => {
+    const missing = [...new Set(cited)].filter((id) => !ROWS.some((row) => row.id === id));
+    expect(missing).toEqual([]);
   });
 });

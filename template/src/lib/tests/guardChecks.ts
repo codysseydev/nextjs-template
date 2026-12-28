@@ -435,3 +435,84 @@ export const findHstsHeader: Find = (files) =>
       )
       .map((span) => violationAt(file, span.start, 'sets a Strict-Transport-Security header')),
   );
+
+// DATA-072 and DATA-073 read only files that import react-hook-form.
+const importsFormLibrary = (file: SourceFile): boolean =>
+  extractImports(file).some((ref) => ref.specifier === 'react-hook-form');
+
+// DATA-072: `watch()` or `watch` with a literal name or list of names. A callback (inline or by name) is the allowed subscription.
+export const findWatchInRender: Find = (files) =>
+  files
+    .filter(importsFormLibrary)
+    .flatMap((file) =>
+      [
+        ...file.blank.matchAll(
+          /(?<![\w$])(?<!\bfunction\s)watch\((?=\s*(?:\)(?!\s*[:{])|['"`[]))/g,
+        ),
+      ].map((match) => violationAt(file, match.index, 'reads a form field with watch()')),
+    );
+
+const RESET_OPTIONS = /\b(?:keepFieldsRef|keepValues|keepDirtyValues)\s*:\s*true\b/;
+const FORM_HOOK = /^use\w*Form(?!\w*(?:Mutation|Query|Store)$)\w*$/;
+
+// The index of the `{` that the `}` at `close` ends, or -1.
+function matchOpenBrace(text: string, close: number): number {
+  let depth = 0;
+  for (let at = close; at >= 0; at -= 1) {
+    if (text.charAt(at) === '}') depth += 1;
+    if (text.charAt(at) === '{') depth -= 1;
+    if (depth === 0) return at;
+  }
+  return -1;
+}
+
+type Binding = { readonly name: string; readonly index: number; readonly isForm: boolean };
+
+// Every `const name = source` (as `name.reset`) and `{ reset } = source` or `{ reset: name } = source`, in source order.
+function resetBindings(text: string): readonly Binding[] {
+  const bindings: Binding[] = [];
+  for (const match of text.matchAll(/=\s*([A-Za-z_$][\w$]*)/g)) {
+    const source = match[1] ?? '';
+    const isForm =
+      FORM_HOOK.test(source) ||
+      (bindings.findLast((binding) => binding.name === `${source}.reset`)?.isForm ?? false);
+    const left = text.slice(0, match.index).trimEnd();
+    const object = /(?:const|let)\s+([A-Za-z_$][\w$]*)(?:\s*:[^=;]*)?$/.exec(left);
+    if (object !== null) {
+      bindings.push({ name: `${object[1]}.reset`, index: match.index, isForm });
+    } else if (left.endsWith('}')) {
+      // Nested patterns such as `formState: { errors }` go first, so only top-level keys are left.
+      let keys = left.slice(matchOpenBrace(left, left.length - 1) + 1, -1);
+      while (/\{[^{}]*\}/.test(keys)) keys = keys.replace(/\{[^{}]*\}/g, '');
+      const key = /(?:^|,)\s*reset\s*(?::\s*([A-Za-z_$][\w$]*))?\s*(?=,|$)/.exec(keys);
+      if (key !== null) bindings.push({ name: key[1] ?? 'reset', index: match.index, isForm });
+    }
+  }
+  return bindings;
+}
+
+// DATA-073: a `reset` taken from a `use...Form...()` call carries keepFieldsRef, keepValues or keepDirtyValues.
+export const findResetWithoutKeepFieldsRef: Find = (files) =>
+  files.filter(importsFormLibrary).flatMap((file) => {
+    const text = file.blank;
+    const bindings = resetBindings(text);
+    return [...text.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*(?:\.reset)?)\(/g)]
+      .filter((match) => {
+        // The nearest binding above the call decides, so two components in one file do not mix.
+        const source = bindings.findLast(
+          (binding) => binding.name === match[1] && binding.index < match.index,
+        );
+        if (source === undefined || !source.isForm) return false;
+        const open = match.index + match[0].length - 1;
+        const close = matchClose(text, open);
+        // `reset() {` and `{ reset(): void }` declare a method.
+        const after = text
+          .slice(close + 1)
+          .trimStart()
+          .charAt(0);
+        const before = text.slice(0, match.index).trimEnd().at(-1) ?? '';
+        if (after === '{' || (after === ':' && '{;,'.includes(before))) return false;
+        return !RESET_OPTIONS.test(text.slice(open, close + 1));
+      })
+      .map((match) => violationAt(file, match.index, 'calls reset without keepFieldsRef: true'));
+  });

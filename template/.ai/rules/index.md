@@ -133,10 +133,11 @@ The template's file names. The template repository `codysseydev/nextjs-template`
 | `src/lib/useFeatureMutation.ts` | `useFeatureMutation`, the mutation wrapper that owns the toast and the error report |
 | `src/lib/emailSchema.ts` | `emailField`, the shared email field schema |
 | `src/lib/passwordValidationSchema.ts` | `passwordField` and `passwordValidationSchema` |
+| `src/lib/errorStatus.ts` | `getErrorStatus`, the HTTP status of an error or of its `cause` chain. The retry policy and the error mappers use it, and so does a browser service that reacts to one status |
 | `src/lib/serviceError.ts` | `toServiceError`, the service error mapping |
 | `RATE_LIMIT_MESSAGE` | the wait message `toServiceError` returns for a 429 (file not named) |
 | `parseApiFormError`, `toUserMessage` | the form-error and user-message helpers (file not named) |
-| `showToast`, `showErrorToast` | the toast calls (file not named) |
+| `showToast`, `showErrorToast` | the toast calls; `showToast` takes the kind of the toast as a string union (file not named) |
 | `createCooldown` | the shared cooldown for resend buttons (file not named) |
 | `src/lib/withQuery.ts` | `withQuery`, the query-string builder |
 | `src/lib/routeSlug.ts` | `notFoundOnImpossibleSlug`, the early 404 for a slug that cannot exist |
@@ -233,7 +234,7 @@ The smaller portable guards come too:
 | row | source id | what the row checks |
 |---|---|---|
 | STRUCT-014 | S12 | Import boundaries: a feature imports another feature only through an allowed pair. The allowed-pairs list starts empty. |
-| DATA-042 | D30 | The env module: environment variables are read only through `src/lib/env.ts`. |
+| DATA-042 | D30 | The env module: environment variables are read only through `src/lib/env.ts`. Files in a `tests/` folder and `*.test.ts` and `*.test.tsx` files are exempt. |
 | ACCESS-011 | A10 | The `next.config` headers: string assertions on the header policy. |
 | ACCESS-014 | A13 | The `next.config` headers: string assertions on the header policy. |
 
@@ -248,7 +249,7 @@ A rule that one of these checks covers keeps a `Check:` line naming it, and stag
 | CF-008, CF-024 | I10 (core part), I10 (Cloudflare clause) | The size budget: after the build, the client chunk and Worker sizes are compared with a committed baseline, and the deploy fails when one grows past its budget or the baseline is missing. |
 | UNTRUSTED-004, UNTRUSTED-005 | D37, D75 | The untrusted-content sanitizer tests: Markdown renders with the sanitize step after raw HTML parsing, and sanitized HTML has its authored `id` and `name` removed or prefixed. |
 | SENTRY-009 | A14 (Sentry clause) | The Sentry consent guard: session replay is wired in one module, `Sentry.init` passes no replay integration, and replay starts only after the visitor grants consent. |
-| TOOLING-007 | C7 (core part) | The scripts-are-TypeScript guard: every file under `scripts/` is a `.ts` file. |
+| TOOLING-007 | C7 (core part) | The scripts-are-TypeScript guard: every file under `scripts/` is a `.ts` file or a `.json` data file. |
 
 ## Counts per file
 
@@ -257,7 +258,7 @@ The rule issues match these numbers. A mismatch is reported in the pull request,
 | file | frontend core | split core parts | new NX rules | clause entries | total entries |
 |---|---|---|---|---|---|
 | `structure.md` | 29 | 4 | 0 | 0 | 33 |
-| `data-and-rendering.md` | 55 | 11 | 5 | 0 | 71 |
+| `data-and-rendering.md` | 55 | 11 | 8 | 0 | 74 |
 | `types-and-tests.md` | 33 | 6 | 1 | 0 | 40 |
 | `ui-a11y-seo.md` | 58 | 10 | 2 | 0 | 70 |
 | `design-principles.md` | 15 | 1 | 4 | 0 | 20 |
@@ -279,7 +280,7 @@ The overlay holds 23 entries and 14 clause entries, because CF-020, the slot for
 
 ## Id map
 
-One row per pack id: 325 rows. A row whose file is `core.md` names a language-agnostic rule: it keeps its id, and `core-kanon` renders it. The map covers every source rule with a target in the pack and every approved new rule from the review sheet, except NX-03, which edits an existing rule. NX-08 was rejected.
+One row per pack id: 328 rows. A row whose file is `core.md` names a language-agnostic rule: it keeps its id, and `core-kanon` renders it. The map covers every source rule with a target in the pack and every approved new rule from the review sheet, except NX-03, which edits an existing rule. NX-08 was rejected.
 
 | pack id | file | layer | From | note |
 |---|---|---|---|---|
@@ -387,6 +388,9 @@ One row per pack id: 325 rows. A row whose file is `core.md` names a language-ag
 | DATA-069 | `data-and-rendering.md` | core | D64 |  |
 | DATA-070 | `data-and-rendering.md` | core | D65 |  |
 | DATA-071 | `data-and-rendering.md` | core | D67 |  |
+| DATA-072 | `data-and-rendering.md` | core | new |  |
+| DATA-073 | `data-and-rendering.md` | core | new |  |
+| DATA-074 | `data-and-rendering.md` | core | new |  |
 | TYPES-001 | `types-and-tests.md` | core | T1 |  |
 | TYPES-002 | `types-and-tests.md` | core | T2 |  |
 | TYPES-003 | `types-and-tests.md` | core | T3 |  |

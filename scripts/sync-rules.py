@@ -18,7 +18,7 @@ What ships (source path in the source repository -> path under template/.ai/rule
     python3 scripts/sync-rules.py --update --ref <rev>   move the pin to <rev> instead
 
 This script lives at the template repository root, not under template/scripts/: the scripts/
-folder of a generated product holds only TypeScript (rule TOOLING-007).
+folder of a generated product holds TypeScript and its JSON data files only (rule TOOLING-007).
 
 Source of the references, first match wins:
     --skills <dir>, then the KANON_SKILLS_DIR environment variable (both: a git checkout of the
