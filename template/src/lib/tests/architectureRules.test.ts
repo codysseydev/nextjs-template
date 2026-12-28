@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { BASE_FILES, ROWS } from './guardRows';
