@@ -109,3 +109,7 @@ To prove the root recipe from a clean clone, commit it and run `prove-recipe.py`
 ## Refresh `pnpm-lock.yaml`
 
 `template/pnpm-lock.yaml` is committed and holds no token. After changing `template/package.json`, generate a product with `--no-git`, run `git init` and `pnpm install` there (never inside `template/`: `prepare` runs `vp config`, which writes hook settings into the nearest git config), and copy the lockfile back.
+
+## License
+
+This repository is under the MIT license, see `LICENSE`. The rule copies in `template/.ai/rules/` come from codyssey-skills, which has the same license and copyright holder. A repository made with `new-repo.py` gets no `LICENSE` file. Its owner chooses the license.
